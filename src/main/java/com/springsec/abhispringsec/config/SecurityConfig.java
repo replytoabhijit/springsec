@@ -1,10 +1,12 @@
 package com.springsec.abhispringsec.config;
 
+import com.springsec.abhispringsec.entity.Permissions;
 import com.springsec.abhispringsec.filters.JwtAuthFilter;
 import com.springsec.abhispringsec.service.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -29,9 +31,14 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/authenticate").permitAll()
+                        //.requestMatchers("/getEmployee/**").hasRole("USER") - Code for Role based access
+                        //Below code is parmission based access
+                        .requestMatchers(HttpMethod.GET,"/getEmployee/**").hasAuthority(Permissions.EMPLOYEE_READ.name())
+                        .requestMatchers(HttpMethod.POST,"/addEmployee/**").hasAuthority(Permissions.EMPLOYEE_WRITE.name())
                         .anyRequest().authenticated())
                 //.httpBasic(withDefaults()) - this code is for basic authentication
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/authenticate"))
+                //.csrf(csrf -> csrf.ignoringRequestMatchers("/authenticate"))
+                .csrf(csrf -> csrf.disable())
                 .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
         http.addFilterBefore(
                 jwtAuthFilter,
